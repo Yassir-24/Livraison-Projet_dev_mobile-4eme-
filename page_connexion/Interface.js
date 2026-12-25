@@ -1,5 +1,7 @@
 import {useState} from 'react'
 import { View, Text, StyleSheet, Image, Button, TextInput } from 'react-native'
+import {initDB, ajouterUtilisateur} from '../database_manageur/database.js'
+
 
 export default function ConnexionScreen() {
 
@@ -8,6 +10,9 @@ export default function ConnexionScreen() {
 
 	const mail_icon = require('../assets/mail_icon.png');
 	const mdp_icon = require('../assets/padlock.png');
+
+// test du sql
+	const [text, setText] = useState('');
 
 	return (
 			<View style={styles.container}>
@@ -35,7 +40,8 @@ export default function ConnexionScreen() {
 
 			<View style={styles.view_button} >
 			<Button title='Se Connecter' color='#FFFFFFFF' 
-				onPress={() => {console.log("clique");}}>
+				onPress={async () => {setText(adresse, mdp);
+				ajouterUtilisateur(text); }}>
 			</Button>
 			</View>
 			</View>

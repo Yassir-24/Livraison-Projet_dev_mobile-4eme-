@@ -4,10 +4,12 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { StyleSheet, Text, View, TextInput, Image, Button } from 'react-native';
 // autre fichier
-import  ConnexionScreen from './page_connexion/Interface.js';
+import ConnexionScreen from './page_connexion/Interface.js';
+import {initDB, ajouterUtilisateur} from './database_manageur/database.js'
 
 
 const Stack = createNativeStackNavigator();
+const [texte, setTexte] = useState('');
 
 export default function App() {
 	return(
