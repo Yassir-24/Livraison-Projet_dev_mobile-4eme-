@@ -3,13 +3,10 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { StyleSheet, Text, View, TextInput, Image, Button } from 'react-native';
-// autre fichier
-import ConnexionScreen from './page_connexion/Interface.js';
-import {initDB, ajouterUtilisateur} from './database_manageur/database.js'
 
+import ConnexionScreen from './page_connexion/Interface.js';
 
 const Stack = createNativeStackNavigator();
-const [texte, setTexte] = useState('');
 
 export default function App() {
 	return(
@@ -44,26 +41,26 @@ titre : {
 },
 
 identifiants : {
-	//font
+
 	fontSize : 20,
 	fontWeight : 'bold',
-	//couleur
+
 	color : 'rgb(110,110,110)',
-	//margin
+
 	margin : 50,
 	marginBottom : 25,
 },
 
 txt_input : {
 
-	//margin
+
 	marginLeft : 10,
 	marginRight: 30,
-	//padding
+
 	padding: 10,
-	//font
+
 	fontSize : 20,
-	//border
+
 	borderWidth : 3,
 	borderColor : 'rgb(0,0,0)',
 	borderRadius : 20,
@@ -74,16 +71,16 @@ txt_input : {
 
 image_mdp : {
 
-	//dimensions
+
 	height : 35,
 	width : 35,
-	//margin
+
 	marginTop : 5,
 	marginLeft: 15,
 
 	    },
 
-// autre view styles
+
 view_horizontale : {
 
 	flexDirection : 'row'
