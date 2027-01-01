@@ -1,148 +1,121 @@
-import { useState } from 'react'
-import { View, Text, StyleSheet, Image, Button, TextInput } from 'react-native'
-import { auth } from '../database/firebase';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-// test
-import { getUser, creerUser} from '../database/operation_firebase';
-
-
-export default function ConnexionScreen() {
-
-	const [adresse, setAdresse] = useState('');
-	const [mdp, setMotDePasse] = useState('');
-
-	const mail_icon = require('../assets/mail_icon.png');
-	const mdp_icon = require('../assets/padlock.png');
-
-	// try catch si mdp est moins de 8 characteres, j sais pas comment bypass cette
-	// recommendation de google -_-
-
-	const se_connecter = async () => {
-		try {
-			await createUserWithEmailAndPassword(auth, adresse, mdp);
-		} catch (e){
-			console.error(e);
-		}
-	}
-
-	// test
-	const utilisateur = getUser();
-
-	return (
-		<View style={styles.container}>
-
-			<View style={styles.view_titre}>
-				<Text style={styles.titre}> Bienvenue </Text>
-			</View>	<Text style={styles.identifiants}> adresse Mail : </Text>
-
-			<View style={styles.view_horizontale}>
-				<Image source={mail_icon} style={styles.image_mdp} />
-				<TextInput placeholder='entrez votre adresse mail'
-					onChangeText={setAdresse} value={adresse} style={styles.txt_input}
-				/>
-			</View>
-
-			<Text style={styles.identifiants}> Mot de Passe : </Text>
-
-			<View style={styles.view_horizontale}>
-				<Image source={mdp_icon} style={styles.image_mdp} />
-				<TextInput placeholder='entrez votre Mot de Passe'
-					onChangeText={setMotDePasse} value={mdp}
-					style={styles.txt_input} secureTextEntry={true}
-				/>
-			</View>
-
-			<View style={styles.view_button} >
-				<Button title="S'inscrire" color='#FFFFFFFF' 
-				onPress={ () => creerUser(adresse , false, true, mdp, 'empty')} 
-				/>
-
-			</View>
-		</View>
-	);
+import { useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  Button,
+  TextInput,
+  Alert,
+  TouchableOpacity,
+  ActivityIndicator,
+} from "react-native";
+import { validerConnexion } from "../database/operation_firebase";
+export default function ConnexionScreen({ navigation }) {
+  const [email, setEmail] = useState(""),
+    [password, setPassword] = useState(""),
+    [busy, setBusy] = useState(false);
+  return (
+    <View style={s.container}>
+      <View style={s.titleBox}>
+        <Text style={s.title}>Connexion</Text>
+      </View>
+      <Text style={s.label}>Adresse Mail :</Text>
+      <View style={s.row}>
+        <Image source={require("../assets/mail_icon.png")} style={s.icon} />
+        <TextInput
+          placeholder="entrez votre adresse mail"
+          autoCapitalize="none"
+          keyboardType="email-address"
+          value={email}
+          onChangeText={setEmail}
+          style={s.input}
+        />
+      </View>
+      <Text style={s.label}>Mot de Passe :</Text>
+      <View style={s.row}>
+        <Image source={require("../assets/padlock.png")} style={s.icon} />
+        <TextInput
+          placeholder="entrez votre Mot de Passe"
+          secureTextEntry
+          value={password}
+          onChangeText={setPassword}
+          style={s.input}
+        />
+      </View>
+      <View style={s.button}>
+        {busy ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+          <Button
+            title="Se connecter"
+            color="#fff"
+            onPress={async () => {
+              setBusy(true);
+              try {
+                const p = await validerConnexion(email, password);
+                navigation.replace(
+                  p.role === "admin" ? "InterfaceAdmin" : "InterfaceClient",
+                );
+              } catch (e) {
+                Alert.alert("Connexion impossible", e.message);
+              } finally {
+                setBusy(false);
+              }
+            }}
+          />
+        )}
+      </View>
+      <TouchableOpacity
+        style={s.link}
+        onPress={() => navigation.navigate("InterfaceInscription")}
+      >
+        <Text>Créer un compte</Text>
+      </TouchableOpacity>
+    </View>
+  );
 }
-
-
-const styles = StyleSheet.create({
-
-	container: {
-
-		flex: 1,
-
-		backgroundColor: '#fff',
-		paddingTop: 50
-
-	},
-
-	titre: {
-
-		fontSize: 25,
-		fontWeight: 'bold',
-		borderBottomWidth: 3,
-		fontStyle: 'italic',
-	},
-
-	identifiants: {
-
-		fontSize: 20,
-		fontWeight: 'bold',
-
-		color: 'rgb(110,110,110)',
-
-		margin: 50,
-		marginBottom: 25,
-	},
-
-	txt_input: {
-
-
-		marginLeft: 10,
-		marginRight: 30,
-
-		padding: 10,
-
-		fontSize: 20,
-
-		borderWidth: 3,
-		borderColor: 'rgb(0,0,0)',
-		borderRadius: 20,
-
-		width: 300,
-
-	},
-
-	image_mdp: {
-
-
-		height: 35,
-		width: 35,
-
-		marginTop: 5,
-		marginLeft: 15,
-
-	},
-
-
-	view_horizontale: {
-
-		flexDirection: 'row'
-
-	},
-
-	view_titre: {
-		alignItems: 'center',
-		justifyContent: 'center',
-	},
-
-	view_button: {
-
-		marginTop: 60,
-		marginLeft: 60,
-		marginRight: 60,
-		padding: 8,
-		backgroundColor: 'rgb(0,0,0)',
-		borderRadius: 15,
-
-	}
-
+const s = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#fff", paddingTop: 10 },
+  titleBox: { alignItems: "center", marginTop: 50 },
+  title: {
+    fontSize: 25,
+    fontWeight: "bold",
+    fontStyle: "italic",
+    marginBottom: 30,
+  },
+  label: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#777",
+    margin: 30,
+    marginBottom: 20,
+  },
+  row: { flexDirection: "row", alignItems: "center" },
+  icon: { height: 35, width: 35, marginLeft: 15 },
+  input: {
+    marginHorizontal: 10,
+    padding: 10,
+    fontSize: 17,
+    borderWidth: 2,
+    borderColor: "#000",
+    borderRadius: 20,
+    flex: 1,
+  },
+  button: {
+    marginTop: 60,
+    marginHorizontal: 60,
+    padding: 8,
+    backgroundColor: "#000",
+    borderRadius: 15,
+  },
+  link: {
+    marginTop: 25,
+    marginHorizontal: 70,
+    padding: 13,
+    borderWidth: 2,
+    borderColor: "#000",
+    borderRadius: 15,
+    alignItems: "center",
+  },
 });
